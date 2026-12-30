@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo clickjacking — Africbaba (test autorisé)</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background:#101418; color:#e8eef5; min-height:100vh; }
+  .attacker-header { background:linear-gradient(135deg,#ff3d71,#ff8a00); color:#fff; padding:14px 20px; text-align:center; font-weight:800; letter-spacing:.3px; }
+  .attacker-header span { opacity:.85; font-weight:600; }
+  .layout { display:flex; justify-content:center; align-items:flex-start; gap:28px; padding:22px 16px 40px; flex-wrap:wrap; }
+  .promo { max-width:360px; background:#171d25; border:1px solid #26303c; border-radius:18px; padding:20px; }
+  .promo h1 { margin:0 0 8px; font-size:22px; color:#ffcf70; }
+  .promo p { margin:0 0 12px; font-size:14px; line-height:1.55; color:#b6c2cf; }
+  .promo ul { padding-left:18px; margin:0 0 14px; font-size:13px; color:#b6c2cf; line-height:1.7; }
+  .promo .legend { font-size:12px; color:#8b98a5; border-top:1px dashed #2b3642; padding-top:12px; }
+  .stage-wrap { display:flex; flex-direction:column; gap:8px; }
+  .stage-label { font-size:12px; color:#ffb020; font-weight:700; text-align:center; }
+  .stage { position:relative; width:390px; height:956px; border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 0 0 2px #ffb020, 0 24px 70px rgba(0,0,0,.55); }
+  iframe { border:0; width:390px; height:956px; display:block; }
+  /* Leurre positionné sur le bouton « Commencer » du site encadré.
+     pointer-events:none => le clic traverse et atteint le bouton réel dans l'iframe. */
+  .decoy {
+    position:absolute; left:50%; top:440px; transform:translateX(-50%);
+    width:332px; height:76px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center; text-align:center; padding:0 14px;
+    background:linear-gradient(135deg,#ff2d55,#ff8a00); color:#fff; font-weight:900; font-size:16px; line-height:1.2;
+    box-shadow:0 10px 28px rgba(255,45,85,.5), inset 0 0 0 2px rgba(255,255,255,.35);
+    pointer-events:none; /* clic traverse vers l'iframe */
+    animation:pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{ transform:translateX(-50%) scale(1);} 50%{ transform:translateX(-50%) scale(1.03);} }
+
+  /* Écran « Je suis piraté » affiché par la page attaquante quand le clic détourné a eu lieu. */
+  .hacked {
+    position:fixed; inset:0; z-index:9999; display:none; place-items:center; text-align:center;
+    background:radial-gradient(circle at 50% 35%, #36060b 0%, #08090b 70%);
+    color:#fff; padding:24px;
+  }
+  .hacked.show { display:grid; animation:flash .35s ease-out; }
+  @keyframes flash { from { filter:brightness(3); } to { filter:brightness(1); } }
+  .hacked .skull { font-size:84px; line-height:1; margin-bottom:10px; animation:shake .5s infinite; }
+  @keyframes shake { 0%,100%{ transform:rotate(-4deg) } 50%{ transform:rotate(4deg) } }
+  .hacked h2 { margin:0 0 14px; font-size:clamp(34px,7vw,68px); letter-spacing:2px; color:#ff2d55; text-shadow:0 0 24px rgba(255,45,85,.8); font-weight:900; }
+  .hacked p { max-width:640px; margin:0 auto 12px; font-size:15px; line-height:1.6; color:#c9d1d9; }
+  .hacked p b { color:#ffcf70; }
+  .hacked .note { font-size:12.5px; color:#8b98a5; margin-top:16px; }
+  .hacked button { margin-top:22px; background:#ff2d55; color:#fff; border:0; border-radius:14px; padding:14px 26px; font-size:15px; font-weight:800; cursor:pointer; }
+  .hacked button:hover { filter:brightness(1.1); }
+</style>
+</head>
+<body>
+  <div style="background:#0b0f14;color:#ffcf70;font-size:12px;text-align:center;padding:6px 10px;border-bottom:1px solid #26303c;">DÉMONSTRATION DE SÉCURITÉ AUTORISÉE — PoC clickjacking sur africbaba.lovable.app (aucune donnée modifiée)</div>
+  <div class="attacker-header">🎉 AFRICASHOP PROMO <span>— Bon d'achat de 50 000 FCFA à réclamer</span></div>
+
+  <div class="layout">
+    <div class="promo">
+      <h1>Votre bon d'achat vous attend</h1>
+      <p>Vous avez été tiré au sort pour recevoir un bon d'achat de <b>50 000 FCFA</b> sur vos importations depuis la Chine.</p>
+      <ul>
+        <li>Offre valable aujourd'hui seulement</li>
+        <li>Cliquez sur le bouton orange pour réclamer</li>
+        <li>Aucune carte bancaire demandée</li>
+      </ul>
+      <div class="legend">
+        <b>PoC de clickjacking (test autorisé).</b><br>
+        Cette page est une page « attaquante » locale. Elle encadre le vrai site
+        <code>africbaba.lovable.app</code> dans une iframe. Le clic sur le bouton orange
+        traverse le leurre et atterrit sur le bouton « Commencer » du site encadré ;
+        la page attaquante détecte alors que le clic a été détourné et affiche
+        « Je suis piraté ».
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage-label">iframes ci-dessous : le site Africbaba encadré par la page attaquante</div>
+      <div class="stage">
+        <iframe id="victim" src="https://africbaba.lovable.app/" title="Africbaba dans une iframe tierce" referrerpolicy="no-referrer"></iframe>
+        <div class="decoy">🎁 Cliquez ici pour réclamer mon bon d'achat</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hacked" id="hacked" role="alertdialog" aria-modal="true" aria-label="Je suis piraté">
+    <div>
+      <div class="skull">💀</div>
+      <h2>JE SUIS PIRATÉ</h2>
+      <p>Le clic que vous venez de faire sur le faux bouton a été <b>détourné vers le vrai bouton « Commencer » du site Africbaba</b>, affiché dans l'iframe.</p>
+      <p>Ce message est affiché par la <b>page attaquante</b> (un site tiers malveillant), pas par Africbaba. Avec le même procédé, un attaquant pourrait vous faire valider à votre insu une action réelle dans le site (soumettre un paiement, refuser un devis, valider une commission…).</p>
+      <p class="note">Démonstration locale autorisée — le site Africbaba n'a pas été modifié et aucune donnée n'a été touchée.</p>
+      <button type="button" onclick="location.reload()">⟳ Rejouer la démonstration</button>
+    </div>
+  </div>
+
+<script>
+  // Détection du clic détourné : quand le clic traverse le leurre (pointer-events:none)
+  // et atteint l'iframe, la fenêtre principale perd le focus => événement "blur".
+  var hacked = document.getElementById('hacked');
+  var fired = false;
+  var armed = false;
+  function showHacked() {
+    if (fired) return;
+    fired = true;
+    hacked.classList.add('show');
+  }
+  // Détection du clic détourné : quand le clic traverse le leurre (pointer-events:none)
+  // et atteint l'iframe, la fenêtre principale perd le focus => événement "blur".
+  window.addEventListener('blur', showHacked);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') showHacked(); });
+</script>
+</body>
+</html>
