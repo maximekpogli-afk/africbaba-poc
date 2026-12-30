@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redirection ouverte exploitée — Africbaba (démo autorisée)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: system-ui, "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at 50% 30%, #36060b 0%, #08090b 70%);
+    color: #fff; display: grid; place-items: center; padding: 24px;
+  }
+  .card { max-width: 760px; text-align: center; }
+  .banner {
+    display: inline-block; margin-bottom: 22px; padding: 6px 12px; border-radius: 999px;
+    background: #1a1f26; border: 1px solid #2b3642; color: #ffcf70;
+    font-size: 12px; font-weight: 700; letter-spacing: .3px;
+  }
+  .skull { font-size: 88px; line-height: 1; margin-bottom: 10px; animation: shake .6s infinite; }
+  @keyframes shake { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  h1 {
+    margin: 0 0 14px; font-size: clamp(34px, 8vw, 72px); line-height: .95;
+    color: #ff2d55; text-shadow: 0 0 28px rgba(255,45,85,.85); font-weight: 900; letter-spacing: 2px;
+  }
+  p { margin: 0 auto 14px; max-width: 660px; font-size: 16px; line-height: 1.65; color: #c9d1d9; }
+  p b { color: #ffcf70; }
+  code {
+    display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 2px 6px; border-radius: 6px;
+    background: #141a21; border: 1px solid #26303c; color: #ffcf70; font-size: 13px;
+  }
+  .box {
+    margin: 22px auto 0; max-width: 700px; text-align: left; padding: 16px 18px;
+    background: #11161d; border: 1px solid #26303c; border-radius: 16px; font-size: 14px; line-height: 1.65; color: #b6c2cf;
+  }
+  .box h2 { margin: 0 0 8px; font-size: 15px; color: #fff; }
+  .box ul { margin: 0; padding-left: 18px; }
+  .box li { margin-bottom: 6px; }
+  .ref { margin-top: 10px; font-size: 12.5px; color: #8b98a5; overflow-wrap: anywhere; }
+  .btn {
+    display: inline-block; margin-top: 22px; padding: 13px 24px; border-radius: 14px;
+    background: #ff2d55; color: #fff; font-weight: 800; text-decoration: none; font-size: 15px;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .foot { margin-top: 18px; font-size: 12px; color: #7d8894; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="banner">DÉMONSTRATION DE SÉCURITÉ AUTORISÉE — REDIRECTION OUVERTE (F6)</div>
+    <div class="skull">💀</div>
+    <h1>JE SUIS PIRATÉ</h1>
+    <p>
+      Cette page n'est <b>pas</b> sur Africbaba. Elle est hébergée sur une origine tierce
+      (GitHub Pages) et tu y es arrivé depuis un lien qui commençait par
+      <code>https://africbaba.lovable.app/auth?mode=login&amp;redirect=…</code>.
+    </p>
+    <p>
+      La page de connexion d'Africbaba n'a pas validé le paramètre <code>redirect</code> et t'a
+      redirigé vers ce site externe <b>après la connexion</b> (ou instantanément si tu étais déjà connecté).
+    </p>
+
+    <div class="box">
+      <h2>Ce que cela démontre</h2>
+      <ul>
+        <li>Un lien qui porte le domaine officiel <b>africbaba.lovable.app</b> peut envoyer la victime vers n'importe quel site contrôlé par un attaquant.</li>
+        <li>Avec le même procédé, un attaquant pourrait afficher une <b>fausse page de paiement</b>, une fausse session expirée ou un faux support pour récupérer des informations.</li>
+        <li>La faille ne permet <b>pas</b> de modifier le contenu d'Africbaba, ni de voler le jeton de session, ni d'exécuter de JavaScript sur le domaine (les schémas <code>javascript:</code> sont bloqués).</li>
+        <li>Correctif : n'accepter que des chemins internes (commençant par <code>/</code>, sans <code>//</code>), vérifier l'origine et restreindre à une liste de routes autorisées.</li>
+      </ul>
+      <div class="ref" id="ref"></div>
+    </div>
+
+    <a class="btn" href="https://africbaba.lovable.app/">Retour vers Africbaba (site officiel)</a>
+    <div class="foot">Test réalisé dans le cadre d'un audit autorisé par le propriétaire d'Africbaba — aucune donnée réelle n'a été collectée.</div>
+  </main>
+  <script>
+    var ref = document.referrer || "(aucun référent transmis par le navigateur)";
+    document.getElementById("ref").textContent = "Référent transmis par le navigateur : " + ref;
+  </script>
+</body>
+</html>
